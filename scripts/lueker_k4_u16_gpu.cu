@@ -497,7 +497,21 @@ SolveResult run_level_u16(
     fflush(stdout);
 
     uint16_t* d_w = nullptr;
-    CUDA_CHECK(cudaMalloc(&d_w, lvl.total_slots * sizeof(uint16_t)));
+    uint16_t* h_w_mapped = nullptr;
+    const size_t w_bytes = lvl.total_slots * sizeof(uint16_t);
+    cudaError_t alloc_err = cudaMalloc(&d_w, w_bytes);
+    if (alloc_err == cudaErrorMemoryAllocation) {
+        cudaGetLastError();
+        printf("  [INFO] Free device VRAM < %.2f GiB; falling back to zero-copy pinned host RAM (bit-identical)...\n",
+               (double)w_bytes / (1024.0 * 1024.0 * 1024.0));
+        fflush(stdout);
+        CUDA_CHECK(cudaHostAlloc(&h_w_mapped, w_bytes, cudaHostAllocMapped));
+        memset(h_w_mapped, 0, w_bytes);
+        CUDA_CHECK(cudaHostGetDevicePointer(&d_w, h_w_mapped, 0));
+    } else {
+        CUDA_CHECK(alloc_err);
+        CUDA_CHECK(cudaMemset(d_w, 0, w_bytes));
+    }
 
     if (prev_lvl != nullptr && prev_w_host_pinned != nullptr) {
         double tw0 = now_sec();
@@ -670,18 +684,29 @@ SolveResult run_level_u16(
         FILE* f = fopen(dump_path, "wb");
         if (!f) { fprintf(stderr, "Failed to open %s\n", dump_path); exit(1); }
         const uint64_t chunk = 1ULL << 28; // 268M u16 = 512 MiB
-        std::vector<uint16_t> buf(chunk);
-        for (uint64_t off = 0; off < lvl.total_slots; off += chunk) {
-            uint64_t n = std::min(chunk, lvl.total_slots - off);
-            CUDA_CHECK(cudaMemcpy(buf.data(), d_w + off, n * sizeof(uint16_t), cudaMemcpyDeviceToHost));
-            fwrite(buf.data(), sizeof(uint16_t), n, f);
+        if (h_w_mapped != nullptr) {
+            for (uint64_t off = 0; off < lvl.total_slots; off += chunk) {
+                uint64_t n = std::min(chunk, lvl.total_slots - off);
+                fwrite(h_w_mapped + off, sizeof(uint16_t), n, f);
+            }
+        } else {
+            std::vector<uint16_t> buf(chunk);
+            for (uint64_t off = 0; off < lvl.total_slots; off += chunk) {
+                uint64_t n = std::min(chunk, lvl.total_slots - off);
+                CUDA_CHECK(cudaMemcpy(buf.data(), d_w + off, n * sizeof(uint16_t), cudaMemcpyDeviceToHost));
+                fwrite(buf.data(), sizeof(uint16_t), n, f);
+            }
         }
         fclose(f);
         printf("  Dump finished in %.2fs!\n", now_sec() - td0);
         fflush(stdout);
     }
 
-    CUDA_CHECK(cudaFree(d_w));
+    if (h_w_mapped != nullptr) {
+        CUDA_CHECK(cudaFreeHost(h_w_mapped));
+    } else {
+        CUDA_CHECK(cudaFree(d_w));
+    }
     CUDA_CHECK(cudaFree(d_frow));
     CUDA_CHECK(cudaFree(d_row_out));
     CUDA_CHECK(cudaFree(d_min_d16));

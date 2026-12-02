@@ -42,10 +42,10 @@ struct ExactS4 {
     uint16_t perm_5sym[24][1024];
 
     void init() {
-        uint8_t p[4] = {0, 1, 2, 3};
+        int p[4] = {0, 1, 2, 3};
         int idx = 0;
         do {
-            for (int k = 0; k < 4; ++k) perms[idx][k] = p[k];
+            for (int k = 0; k < 4; ++k) perms[idx][k] = (uint8_t)p[k];
             idx++;
         } while (std::next_permutation(p, p + 4));
 

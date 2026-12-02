@@ -39,27 +39,24 @@ Using only standard axioms `[propext, Classical.choice, Quot.sound]`, `Solution.
 
 ### 2. Dual Independent Zero-Float External Table Checkers ($h = 10$, $43.17$ GiB Witness)
 
-Because a $22{,}906{,}841{,}771$-orbit table ($43.17$ GiB packed `uint16_t`, SHA-256 `1b869bdacc063b50fe3e333819921f5186a4fb93ab262d21ddda925b23362dd9`) cannot fit in a proof assistant's kernel, `IsLuekerCert 10 4096 29404 W` is verified independently by two completely separate zero-float exact-integer implementations:
-1. **CUDA GPU solver & verifier** (`scripts/lueker_k4_u16_gpu.cu`): exact `int64_t` verification over all $22{,}906{,}841{,}771$ orbits ($10.24\text{ s}$), confirming `R16 = 29404`, `pairs = 1,099,511,627,776 == 4^20`. Also calibrated identically against $h = 5$ ([KS2009]), $h = 8$ ([H2024]), and $h = 9$ ([J2026b]).
+Because a $22{,}906{,}841{,}771$-orbit table ($43.17$ GiB packed `uint16_t`) cannot fit in a proof assistant's kernel, `IsLuekerCert 10 4096 29404 W` is discharged externally by two completely separate zero-float exact-integer implementations (solved via our custom branchless $S_4 \times \mathbb{Z}_2$ double-coset exact-integer GPU solver, not evolutionary/MAP-Elites search):
+1. **Deterministic CUDA GPU solver & verifier** (`scripts/lueker_k4_u16_gpu.cu`): exact `int64_t` verification over all $22{,}906{,}841{,}771$ orbits ($10.24\text{ s}$ in VRAM), confirming `R16 = 29404`, `pairs = 1,099,511,627,776 == 4^20`. Zero-initialized (`cudaMemset`) so every output byte is bit-deterministic across cold runs (verified bit-identical across two cold $h = 9$ runs: SHA-256 `a18cd73002b95eb0e91a2e7a136c85b46a73a8d969c2f112d250c85576a15f17`), and calibrated identically against $h = 5$ ([KS2009]), $h = 8$ ([H2024]), and $h = 9$ ([J2026b]).
 2. **Independent pure-C++17 OpenMP CPU verifier** (`scripts/verify_and_polish_cpu.cpp`): zero CUDA, zero floating-point arithmetic; independently verifies all $22{,}906{,}841{,}771$ orbits (`R16 = 29404`, `max_d16 = 29520`, `pairs = 1,099,511,627,776 == 4^20`), audits $1{,}000{,}000$ un-quotiented random raw string pairs directly against $S_4 \times \mathbb{Z}_2$ symmetry and raw Bellman inequality (`sym_fails = 0`, `ineq_fails = 0`), and passes explicit `+1 ULP` corruption negative controls (`29404 -> 29388`, rejected).
 3. **Standalone zero-dependency Python 3 stdlib verifier** (`scripts/verify_31b_exact.py`, runnable via `python3 -I`): verifies exact Burnside orbit counts, $h = 2$ full $256$-pair DP, exact `fractions.Fraction(2*29404, 16*4096+29404) == 14702/23735`, and 25 exact decimal digits.
 
 ## Reproducing
 
 ```bash
-# 1. Build and check all Lean 4 proofs (requires Lean v4.35.0)
+# 1. Build and check all Lean 4 proofs (requires Lean v4.35.0; zero sorry in Solution, zero native_decide)
 lake build
 
 # 2. Run standalone zero-dependency Python 3 stdlib verifier
 python3 -I scripts/verify_31b_exact.py
 
-# 3. Reproduce h = 10 witness on a >= 48 GB CUDA GPU (~7.5 min on RTX PRO 6000 Blackwell)
-nvcc -O3 -arch=sm_120 scripts/lueker_k4_u16_gpu.cu -o lueker_k4_u16_gpu
-./lueker_k4_u16_gpu 10 65 /dev/shm/c31b_h10_u16.bin
-
-# 4. Run 100% independent pure-C++17 OpenMP CPU zero-float verification
-g++ -O3 -fopenmp -march=native -std=c++17 scripts/verify_and_polish_cpu.cpp -o verify_and_polish_cpu
-./verify_and_polish_cpu 10 /dev/shm/c31b_h10_u16.bin 0
+# 3. One-command cold h = 10 deterministic GPU generation + independent CPU zero-float verification
+#    (Requires >= 48 GB CUDA GPU for ~7.5 min VRAM solve + >= 48 GB host RAM for ~7 min CPU verify;
+#     falls back to slower bit-identical zero-copy pinned host RAM if free VRAM < 43.2 GiB.)
+bash scripts/reproduce_h10.sh
 ```
 
 ## License

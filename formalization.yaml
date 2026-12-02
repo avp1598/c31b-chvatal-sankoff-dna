@@ -17,10 +17,11 @@ project:
     the general exact integer Lueker lower-bound theorem via elementary stopping-time symmetric
     renewal blocks, an unconditional end-to-end kernel-checked h = 2 instantiation (186 / 343 <= C_31b),
     and the exact rational bridge corollaries for the h = 10 certificate (S = 4096, R16 = 29404).
-    The 43.17 GiB h = 10 witness table itself (SHA-256:
-    1b869bdacc063b50fe3e333819921f5186a4fb93ab262d21ddda925b23362dd9) is verified externally by
-    two independent zero-float exact-integer checkers plus 1,000,000 raw un-quotiented string-pair
-    audits and explicit +1 ULP negative controls.
+    The 43.17 GiB h = 10 witness table itself is deterministically regenerated via
+    scripts/reproduce_h10.sh (exact zero-initialized branchless S_4 x Z_2 double-coset GPU solver,
+    not MAP-Elites; bit-exact SHA-256 determinism verified across cold runs at h = 9) and verified
+    externally by two independent zero-float exact-integer checkers plus 1,000,000 raw
+    un-quotiented string-pair audits and explicit +1 ULP negative controls.
   authors:
     - Aditya Veer Parmar (Inductive ML / canonical.ml)
   responsible_maintainers:
@@ -178,9 +179,12 @@ automation:
 fidelity:
   divergences: >-
     None in the formal definitions (tendsto_chvatalSankoff4 proves chvatalSankoff4 is literally
-    lim_{n -> infty} E[lambda_{n,4}] / n). For h = 10, the table verification over 22,906,841,771
-    orbits (43.17 GiB) is an explicit hypothesis IsLuekerCert 10 4096 29404 W checked outside Lean
-    by dual independent zero-float exact-integer verifiers.
+    lim_{n -> infty} E[lambda_{n,4}] / n). Known limitation for h = 10: Lean 4 proves the general
+    exact integer Lueker lower-bound theorem, Fekete convergence, S_4 x Z_2 orbit reduction, and an
+    unconditional h = 2 instantiation (186 / 343 <= C_31b) with zero external hypotheses, whereas
+    the h = 10 numerical bound (c31b_ge_u16_of_cert) takes IsLuekerCert 10 4096 29404 W as an
+    explicit hypothesis discharged externally over all 22,906,841,771 orbits (43.17 GiB) by two
+    independent zero-float exact-integer checkers (CUDA GPU + pure C++17 OpenMP CPU).
 review:
   status: author-verified
   reviewers:
