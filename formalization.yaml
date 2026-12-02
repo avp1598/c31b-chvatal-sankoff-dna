@@ -1,0 +1,228 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Lower Bound C_31b >= 0.619422 (14702/23735) for the Four-Letter Chvatal-Sankoff Constant
+  description: >-
+    Lean 4 + Mathlib4 formalization of the exact integer Lueker (2009) Section 2 lower-bound
+    theorem and S_4 x Z_2 orbit-reduction theorem for the four-letter (DNA) Chvatal-Sankoff
+    constant C_31b = lim_{n -> infty} E[lambda_{n,4}] / n, paired with dual independent zero-float
+    exact-integer verification (CUDA GPU + pure C++17 OpenMP CPU) of an h = 10 potential table over
+    all 22,906,841,771 canonical S_4 x Z_2 orbits (exact Burnside count covering 4^20 =
+    1,099,511,627,776 string pairs). At integer scale S = 4096 (2^12), the dual-verified uniform
+    exact Bellman gap R16 = 29404 certifies C_31b >= 14702 / 23735 = 0.619422793343164... >= 0.619422,
+    strictly improving both [H2024] (0.614333, h = 8) by +0.005090 (+0.8285%) and [J2026b]
+    (0.617356*, h = 9) by +0.002067 (+0.3348%). Inside Lean 4's kernel (standard axioms
+    [propext, Classical.choice, Quot.sound] only, zero sorry in Solution modules, zero native_decide),
+    we prove Fekete convergence of chvatalSankoff4, the general S_4 x Z_2 orbit-reduction theorem,
+    the general exact integer Lueker lower-bound theorem via elementary stopping-time symmetric
+    renewal blocks, an unconditional end-to-end kernel-checked h = 2 instantiation (186 / 343 <= C_31b),
+    and the exact rational bridge corollaries for the h = 10 certificate (S = 4096, R16 = 29404).
+    The 43.17 GiB h = 10 witness table itself (SHA-256:
+    1b869bdacc063b50fe3e333819921f5186a4fb93ab262d21ddda925b23362dd9) is verified externally by
+    two independent zero-float exact-integer checkers plus 1,000,000 raw un-quotiented string-pair
+    audits and explicit +1 ULP negative controls.
+  authors:
+    - Aditya Veer Parmar (Inductive ML / canonical.ml)
+  responsible_maintainers:
+    - Aditya Veer Parmar (@avp1598)
+  license: Apache-2.0
+classification:
+  arxiv:
+    - math.PR
+    - math.CO
+  msc2020:
+    - 60C05
+    - 05A05
+    - 68R15
+sources:
+  - title: >-
+      Exact Integer Lueker h = 10 Lower Bound (22,906,841,771 S_4 x Z_2 Orbits) and Lean 4
+      Formalization for the Four-Letter Chvatal-Sankoff Constant C_31b >= 14702 / 23735
+    authors:
+      - Aditya Veer Parmar
+    type: original-proof
+    id: https://github.com/avp1598/c31b-chvatal-sankoff-dna
+    relationship: other
+    author_endorsement: participated
+    note: Original h = 10 certificate and Lean 4 formalization of the Lueker reduction theorem.
+  - title: Improved bounds on the average length of longest common subsequences
+    authors:
+      - George S. Lueker
+    type: journal
+    id: https://dl.acm.org/doi/pdf/10.1145/1516512.1516519
+    relationship: background
+    author_endorsement: not-contacted
+    note: Section 2 potential-function lower-bound method formalized directly in integer arithmetic.
+  - title: Lower bounds on the Chvatal-Sankoff constants for alphabets of size 3 to 15
+    authors:
+      - Leandre Jack
+    type: other
+    id: https://github.com/leandrejack-afk/chvatal-sankoff-bound/tree/bb3b815/lower
+    relationship: background
+    author_endorsement: not-contacted
+    note: Prior h = 9 lower bound (0.617356*, 1,431,743,147 orbits) improved at h = 10.
+  - title: teorth/optimizationproblems — Constant 31b (Chvatal-Sankoff constant for a four-letter alphabet)
+    authors:
+      - Terence Tao
+      - Damek Davis
+      - Paata Ivanisvili
+    type: other
+    id: https://teorth.github.io/optimizationproblems/constants/31b.html
+    relationship: background
+    author_endorsement: not-contacted
+    note: Leaderboard problem definition and historical bounds for C_31b.
+status:
+  scope: >-
+    Unconditionally proves Fekete convergence, S_4 x Z_2 orbit reduction, the general exact integer
+    Lueker lower-bound theorem, an unconditional kernel-checked h = 2 instantiation (186 / 343 <= C_31b),
+    and the conditional h = 10 exact rational bridge corollaries (taking IsLuekerCert 10 4096 29404 W
+    as explicit hypothesis, verified externally over all 22,906,841,771 orbits by two independent
+    zero-float exact-integer checkers). Zero sorry in Solution modules, zero native_decide.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: QuenchCerts.tendsto_chvatalSankoff4
+      file: QuenchCerts/LcsBasics.lean
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      comparator_config: comparator.json
+    - declaration: QuenchCerts.lueker_orbit_reduction
+      file: QuenchCerts/LuekerLowerBound.lean
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      comparator_config: comparator.json
+    - declaration: QuenchCerts.lueker_integer_lower_bound
+      file: QuenchCerts/LuekerLowerBound.lean
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      comparator_config: comparator.json
+    - declaration: QuenchCerts.c31b_h2_unconditional
+      file: QuenchCerts/Constant_31b.lean
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      comparator_config: comparator.json
+    - declaration: QuenchCerts.c31b_ge_u16_of_cert
+      file: QuenchCerts/Constant_31b.lean
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      comparator_config: comparator.json
+    - declaration: QuenchCerts.c31b_ge_0619422_of_cert
+      file: QuenchCerts/Constant_31b.lean
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      comparator_config: comparator.json
+    - declaration: QuenchCerts.c31b_h10_strictly_improves_j2026b_of_cert
+      file: QuenchCerts/Constant_31b.lean
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      comparator_config: comparator.json
+    - declaration: QuenchCerts.c31b_h10_strictly_improves_h2024_of_cert
+      file: QuenchCerts/Constant_31b.lean
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      comparator_config: comparator.json
+automation:
+  methods:
+    - method: other
+      framework: Custom CUDA S_4 x Z_2 Double-Coset Exact Integer Solver (Blackwell sm_120)
+      tool_setup: >-
+        Exact branchless S_4 x Z_2 double-coset bijection (43,947 canonical strings, 23,176,593,072
+        packed uint16_t slots = 43.17 GiB VRAM covering all 22,906,841,771 exact orbits = 4^20 pairs)
+        run on 1x NVIDIA RTX PRO 6000 Blackwell (sm_120) using relative value iteration symmetric
+        Gauss-Seidel warm-started h=8 -> h=9 -> h=10 (65 sweeps, 447.02s total).
+      cost:
+        wall_time: 447 seconds GPU solve + 334 seconds independent 128-core CPU exact verification
+        hardware: 1x NVIDIA RTX PRO 6000 Blackwell + 128-core CPU
+    - method: agent
+      models:
+        - Antigravity (Google DeepMind)
+      framework: Antigravity CLI
+      tool_setup: >-
+        AI-assisted solver design, elementary renewal-block Lean 4 + Mathlib4 formalization,
+        independent pure-C++17 OpenMP zero-float verifier, and standalone Python 3 stdlib verifier
+        under human direction and review by Aditya Veer Parmar.
+  notes: >-
+    The mathematical reduction theorem (lueker_integer_lower_bound), orbit-reduction theorem
+    (lueker_orbit_reduction), Fekete convergence (tendsto_chvatalSankoff4), and h = 2 unconditional
+    instantiation are mechanically verified end-to-end by Lean 4's kernel (zero sorry, zero
+    native_decide). The 43.17 GiB h = 10 potential table is verified externally across all
+    22,906,841,771 orbits by two independent zero-float exact-integer checkers (CUDA + pure C++17).
+fidelity:
+  divergences: >-
+    None in the formal definitions (tendsto_chvatalSankoff4 proves chvatalSankoff4 is literally
+    lim_{n -> infty} E[lambda_{n,4}] / n). For h = 10, the table verification over 22,906,841,771
+    orbits (43.17 GiB) is an explicit hypothesis IsLuekerCert 10 4096 29404 W checked outside Lean
+    by dual independent zero-float exact-integer verifiers.
+review:
+  status: author-verified
+  reviewers:
+    - Aditya Veer Parmar (@avp1598)
+  notes: >-
+    Definitions, Lean 4 kernel proofs, axiom audit, dual GPU/CPU exact integer verifiers,
+    1,000,000 raw un-quotiented pair checks, and +1 ULP negative controls reviewed by Aditya Veer Parmar.
+alignment:
+  namespace: QuenchCerts
+  statements:
+    - source: Fekete convergence of C_31b
+      lean: QuenchCerts.tendsto_chvatalSankoff4
+      module: Challenge
+      status: proved
+    - source: S_4 x Z_2 orbit-reduction theorem
+      lean: QuenchCerts.lueker_orbit_reduction
+      module: Challenge
+      status: proved
+    - source: General exact integer Lueker Section 2 lower-bound theorem
+      lean: QuenchCerts.lueker_integer_lower_bound
+      module: Challenge
+      status: proved
+    - source: Unconditional h = 2 kernel-verified instantiation (186 / 343 <= C_31b)
+      lean: QuenchCerts.c31b_h2_unconditional
+      module: Challenge
+      status: proved
+    - source: Exact rational h = 10 bridge (14702 / 23735 <= C_31b)
+      lean: QuenchCerts.c31b_ge_u16_of_cert
+      module: Challenge
+      status: proved
+    - source: Decimal h = 10 lower bound (0.619422 <= C_31b)
+      lean: QuenchCerts.c31b_ge_0619422_of_cert
+      module: Challenge
+      status: proved
+    - source: Strict > +0.3% relative improvement over [J2026b] (0.617356)
+      lean: QuenchCerts.c31b_h10_strictly_improves_j2026b_of_cert
+      module: Challenge
+      status: proved
+    - source: Strict > +0.8% relative improvement over [H2024] (0.614333)
+      lean: QuenchCerts.c31b_h10_strictly_improves_h2024_of_cert
+      module: Challenge
+      status: proved
+acknowledgements: >-
+  Credits to George S. Lueker [L2009], Heineman et al. [H2024], Leandre Jack [J2026b],
+  and the Lean 4 / Mathlib4 / Palomar communities.

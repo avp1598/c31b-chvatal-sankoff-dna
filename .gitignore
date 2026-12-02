@@ -1,0 +1,7 @@
+.lake/
+*.o
+*.so
+*.out
+__pycache__/
+*.pyc
+scripts/verify_direct_2048

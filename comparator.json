@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "QuenchCerts.tendsto_chvatalSankoff4",
+    "QuenchCerts.lueker_orbit_reduction",
+    "QuenchCerts.lueker_integer_lower_bound",
+    "QuenchCerts.c31b_h2_unconditional",
+    "QuenchCerts.c31b_ge_u16_of_cert",
+    "QuenchCerts.c31b_ge_0619422_of_cert",
+    "QuenchCerts.c31b_h10_strictly_improves_j2026b_of_cert",
+    "QuenchCerts.c31b_h10_strictly_improves_h2024_of_cert"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
